@@ -4,6 +4,17 @@ import { OBJECTS, objectChanged, objectSelected, objectsReset } from '../store/o
 import { pinchToGrabChanged } from '../store/settings.js';
 
 const CHOICES = OBJECTS.map(({ id, name }) => ({ value: id, label: name }));
+const COLOR_LABELS = {
+  placeholder: 'Escolher cor',
+  dialogTitle: 'Escolher cor',
+  hue: 'Matiz',
+  saturation: 'Saturação',
+  brightness: 'Brilho',
+  format: 'Formato',
+  value: 'Código da cor',
+  invalidColor: 'Escreve uma cor válida em HEX, RGB ou HSL.',
+  done: 'Concluído',
+};
 const percent = (value) => `${Math.round(value * 100)}%`;
 
 function LabelledSlider({ id, label, valueText, ...slider }) {
@@ -63,6 +74,7 @@ export function Controls() {
             block
             disableAlpha
             cleanable={false}
+            locale={COLOR_LABELS}
             aria-label="Cor do objeto"
             value={color}
             onChange={(value) => change({ color: value })}
