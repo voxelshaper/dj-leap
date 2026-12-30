@@ -1,0 +1,21 @@
+{
+  "name": "dj-leap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Controlar gráficos 3D no browser com as mãos, através de um sensor Leap Motion",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bridge/index.js",
+    "demo": "node bridge/index.js --simulate",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "koffi": "2.16.4",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}

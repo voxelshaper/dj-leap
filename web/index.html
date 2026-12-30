@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DJ Leap</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="vendor/font/wdth.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three/three.module.js" } }
+    </script>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="As tuas mãos e três objetos em 3D"></canvas>
+    <footer>
+      <div>
+        <p id="hint" role="status">A abrir…</p>
+        <p id="device"></p>
+      </div>
+      <button id="reset" type="button">Repor objetos</button>
+    </footer>
+  </body>
+</html>
