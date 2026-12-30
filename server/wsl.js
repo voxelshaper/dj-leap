@@ -25,7 +25,7 @@ export function sensorIsHere(devices = '/sys/bus/usb/devices') {
 export async function attachSensor() {
   if (sensorIsHere()) return;
   if (!existsSync(USBIPD)) {
-    console.error('Falta o usbipd-win no Windows, que passa o sensor à WSL. Vê os passos no README.');
+    console.error('Falta o usbipd-win no Windows, que passa o sensor à WSL. Corre, só uma vez: npm run setup:usb');
     return;
   }
   console.log('A pedir o sensor ao Windows…');
@@ -36,8 +36,7 @@ export async function attachSensor() {
   });
   if (code !== 0) {
     console.error(
-      'O Windows não entregou o sensor. Confirma que está ligado e, só na primeira vez,\n' +
-        `corre num PowerShell de administrador: usbipd bind --hardware-id ${SENSOR}`,
+      'O Windows não entregou o sensor. Confirma que está ligado. Se ainda não o partilhaste, corre: npm run setup:usb',
     );
   }
 }

@@ -17,24 +17,17 @@ Abre <http://localhost:8080> no browser. As mãos são simuladas.
 
 ## Ligar o sensor
 
-### 1. Windows, só na primeira vez
+Todos os comandos correm no terminal da WSL, na pasta do projeto.
 
-A WSL não tem acesso próprio ao USB. O `usbipd-win` passa-lhe o sensor, e é a única coisa a instalar no Windows. Num PowerShell de administrador:
+### 1. Emprestar o sensor à WSL, só na primeira vez
 
-```powershell
-winget install --interactive --exact dorssel.usbipd-win
+```bash
+npm run setup:usb
 ```
 
-Abre outro PowerShell de administrador e corre:
+A WSL não tem acesso próprio ao USB. Este comando instala o `usbipd-win`, a única coisa necessária no Windows, e partilha o sensor. O Windows abre janelas a pedir autorização, e tens de as aceitar.
 
-```powershell
-usbipd list
-usbipd bind --busid <BUSID>
-```
-
-`<BUSID>` é o valor da primeira coluna na linha do Leap Motion Controller (`f182:0003`).
-
-### 2. WSL, só na primeira vez
+### 2. Instalar o software do sensor, só na primeira vez
 
 ```bash
 npm run setup:wsl
@@ -55,8 +48,8 @@ O comando pede o sensor ao Windows e arranca tudo. Enquanto o sensor estiver na 
 | Mensagem | O que fazer |
 | --- | --- |
 | LeapC não encontrada | Corre `npm run setup:wsl`. |
-| Falta o usbipd-win no Windows | Segue o passo 1. |
-| O Windows não entregou o sensor | Confirma o cabo e o `usbipd bind` do passo 1. |
+| Falta o usbipd-win no Windows | Corre `npm run setup:usb`. |
+| O Windows não entregou o sensor | Confirma o cabo e corre `npm run setup:usb`. |
 | O serviço da Ultraleap não está a correr | `sudo systemctl restart ultraleap-hand-tracking-service`, e vê o motivo com `journalctl -u ultraleap-hand-tracking-service`. |
 | O serviço não vê o sensor | O `lsusb` deve mostrar `f182:0003`. Se mostrar, reinicia o serviço com o comando acima. |
 | A porta 8080 já está ocupada | Define outra, por exemplo `PORT=8090 npm run dev`. |
