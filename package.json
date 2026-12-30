@@ -12,8 +12,7 @@
     "demo": "node server/index.js --dev --simulate",
     "build": "vite build",
     "start": "node server/index.js",
-    "setup:usb": "bash scripts/setup-usb.sh",
-    "setup:wsl": "bash scripts/setup-wsl.sh",
+    "setup": "bash scripts/setup.sh",
     "test": "node --test"
   },
   "dependencies": {

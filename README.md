@@ -19,23 +19,19 @@ Abre <http://localhost:8080> no browser. As mãos são simuladas.
 
 Todos os comandos correm no terminal da WSL, na pasta do projeto.
 
-### 1. Emprestar o sensor à WSL, só na primeira vez
+### Só na primeira vez
 
 ```bash
-npm run setup:usb
+npm run setup
 ```
 
-A WSL não tem acesso próprio ao USB. Este comando instala o `usbipd-win`, a única coisa necessária no Windows, e partilha o sensor. O Windows abre janelas a pedir autorização, e tens de as aceitar.
+Podes repeti-lo sem problema, porque salta o que já está feito. O comando:
 
-### 2. Instalar o software do sensor, só na primeira vez
+- instala o `usbipd-win`, a única coisa necessária no Windows, e partilha o sensor com a WSL, que não tem acesso próprio ao USB. O Windows abre janelas a pedir autorização, e tens de as aceitar.
+- descarrega cerca de 920 MB e instala na WSL o Hyperion 6.2.0 da Ultraleap. Pede a tua password e mostra a licença da Ultraleap para aceitares.
+- desativa na WSL o `uvcvideo`, o driver de câmaras do Linux, para não disputar o sensor com a Ultraleap. Outras webcams ligadas à WSL deixam de funcionar. Para o reativar, corre `sudo rm /etc/modprobe.d/dj-leap.conf`.
 
-```bash
-npm run setup:wsl
-```
-
-Descarrega cerca de 920 MB, instala o Hyperion 6.2.0 da Ultraleap e dá-lhe acesso ao sensor. Pede a tua password e mostra a licença da Ultraleap para aceitares.
-
-### 3. Sempre que quiseres usar
+### Sempre que quiseres usar
 
 ```bash
 npm run dev
@@ -47,11 +43,11 @@ O comando pede o sensor ao Windows e arranca tudo. Enquanto o sensor estiver na 
 
 | Mensagem | O que fazer |
 | --- | --- |
-| LeapC não encontrada | Corre `npm run setup:wsl`. |
-| Falta o usbipd-win no Windows | Corre `npm run setup:usb`. |
-| O Windows não entregou o sensor | Confirma o cabo e corre `npm run setup:usb`. |
+| LeapC não encontrada | Corre `npm run setup`. |
+| Falta o usbipd-win no Windows | Corre `npm run setup`. |
+| O Windows não entregou o sensor | Confirma o cabo e corre `npm run setup`. |
 | O serviço da Ultraleap não está a correr | `sudo systemctl restart ultraleap-hand-tracking-service`, e vê o motivo com `journalctl -u ultraleap-hand-tracking-service`. |
-| O serviço não vê o sensor | O `lsusb` deve mostrar `f182:0003`. Se mostrar, reinicia o serviço com o comando acima. |
+| O serviço não vê o sensor | O `lsusb` deve mostrar `f182:0003`. Se mostrar, desliga o cabo, volta a ligá-lo e corre `npm run setup`. |
 | A porta 8080 já está ocupada | Define outra, por exemplo `PORT=8090 npm run dev`. |
 
 ## Como está feito
@@ -62,6 +58,7 @@ sensor → serviço da Ultraleap → server/ (Express) → WebSocket → src/ (V
 
 | Comando | O que faz |
 | --- | --- |
+| `npm run setup` | Prepara o sensor, só na primeira vez. |
 | `npm run dev` | Express com o Vite, para desenvolver. A página atualiza-se quando editas. |
 | `npm run demo` | O mesmo, com mãos simuladas. |
 | `npm run build` e `npm start` | Constrói o front-end e serve a versão final. |

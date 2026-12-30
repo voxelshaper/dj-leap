@@ -35,7 +35,7 @@ async function run() {
     console.error(
       `${error.message}\n\n` +
         (insideWsl
-          ? 'Instala o software da Ultraleap na WSL com: npm run setup:wsl\n'
+          ? 'Instala o software da Ultraleap na WSL com: npm run setup\n'
           : 'Instala o software da Ultraleap (https://www.ultraleap.com/downloads/leap-controller/) e repete o comando.\n') +
         'Se o instalaste noutra pasta, indica o ficheiro na variável LEAPC_PATH.\n' +
         'Para ver a página sem sensor: npm run demo',
