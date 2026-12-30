@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LeapSource, LibraryNotFoundError, libraryCandidates } from '../bridge/leap.js';
+import { LeapSource, LibraryNotFoundError, libraryCandidates } from '../server/leap.js';
 
 test('looks for LeapC where the Ultraleap installers put it', () => {
   assert.deepEqual(libraryCandidates('win32', { ProgramFiles: 'D:\\Apps' }), [

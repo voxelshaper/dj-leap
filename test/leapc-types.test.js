@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import koffi from 'koffi';
-import * as types from '../bridge/leapc-types.js';
+import * as types from '../server/leapc-types.js';
 
 // Expected values were printed by a C program compiled against Ultraleap's LeapC.h,
 // from both the Unreal plugin (2024) and the Unity plugin (2026).

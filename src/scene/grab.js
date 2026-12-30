@@ -4,8 +4,7 @@ import { Quaternion, Vector3 } from 'three';
 /** One scene unit is 100 mm in front of the sensor. */
 export const UNITS_PER_MM = 0.01;
 
-const PINCH_CLOSE = 0.8;
-const PINCH_OPEN = 0.5; // lower than PINCH_CLOSE, so a trembling pinch does not drop things
+const LOOSEN = 0.3; // how far a pinch must open again to let go, so a trembling hand does not drop things
 const REACH = 0.35;
 const LIMITS = { min: new Vector3(-3.2, 0.5, -2.5), max: new Vector3(3.2, 4.2, 2) };
 
@@ -24,7 +23,7 @@ export class Grabber {
   #held = new Map(); // hand id → { object, offset, turn }
   #pinching = new Set(); // hand ids
 
-  /** Objects need `position`, `quaternion` and `userData.radius`. */
+  /** `objects` is a Map or array of Object3D with their size in `userData.radius`. It may change later. */
   constructor(objects) {
     this.#objects = objects;
   }
@@ -33,19 +32,25 @@ export class Grabber {
     return this.#held.has(handId);
   }
 
+  /** The objects being held, in the order they were picked up. */
+  get heldObjects() {
+    return [...this.#held.values()].map(({ object }) => object);
+  }
+
   /** The free object this point can pick up, if any. */
   nearest(point) {
-    const taken = new Set([...this.#held.values()].map(({ object }) => object));
+    const taken = new Set(this.heldObjects);
     let best = null;
     let bestGap = REACH;
-    for (const object of this.#objects) {
+    for (const object of this.#objects.values()) {
       const gap = object.position.distanceTo(point) - object.userData.radius;
       if (!taken.has(object) && gap < bestGap) [best, bestGap] = [object, gap];
     }
     return best;
   }
 
-  update(hands) {
+  /** `pinchToGrab`, from 0 to 1, is how tightly the fingers must close to pick something up. */
+  update(hands, pinchToGrab = 0.8) {
     const present = new Set(hands.map((hand) => hand.id));
     for (const id of this.#pinching) if (!present.has(id)) this.#pinching.delete(id);
     for (const id of this.#held.keys()) if (!present.has(id)) this.#held.delete(id);
@@ -55,11 +60,11 @@ export class Grabber {
       const rotation = new Quaternion(...hand.palm.orientation);
 
       if (this.#pinching.has(hand.id)) {
-        if (hand.pinch < PINCH_OPEN) {
+        if (hand.pinch < pinchToGrab - LOOSEN) {
           this.#pinching.delete(hand.id);
           this.#held.delete(hand.id);
         }
-      } else if (hand.pinch > PINCH_CLOSE) {
+      } else if (hand.pinch > pinchToGrab) {
         // Only the moment of closing can grab: sweeping a closed pinch through an object does not.
         this.#pinching.add(hand.id);
         const object = this.nearest(point);
@@ -83,9 +88,5 @@ export class Grabber {
           .clamp(LIMITS.min, LIMITS.max);
       }
     }
-  }
-
-  releaseAll() {
-    this.#held.clear();
   }
 }

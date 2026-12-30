@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Object3D, Quaternion, Vector3 } from 'three';
-import { simulatedHand } from '../bridge/simulator.js';
-import { Grabber, pinchPoint } from '../web/grab.js';
+import { simulatedHand } from '../server/simulator.js';
+import { Grabber, pinchPoint } from '../src/scene/grab.js';
 
 const hand = (options = {}) =>
   simulatedHand('right', options.id ?? 1, { position: [100, 200, 0], pinch: 0, yaw: 0, roll: 0, ...options });

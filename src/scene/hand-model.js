@@ -1,4 +1,17 @@
-import { CylinderGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three';
+import {
+  CustomBlending,
+  CylinderGeometry,
+  GreaterDepth,
+  Group,
+  KeepStencilOp,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  NotEqualStencilFunc,
+  ReplaceStencilOp,
+  SphereGeometry,
+  Vector3,
+} from 'three';
 import { UNITS_PER_MM, pinchPoint, toScene } from './grab.js';
 
 const UP = new Vector3(0, 1, 0);
@@ -6,17 +19,39 @@ const FOREARM_LENGTH = 1.3;
 const tube = new CylinderGeometry(1, 1, 1, 20, 1, true);
 const ball = new SphereGeometry(1, 20, 14);
 
+/** Paints a hand's outline over whatever hides it, so that the hands can always be seen. */
+function seeThrough(color, stencilRef) {
+  return new MeshBasicMaterial({
+    color,
+    opacity: 0.45,
+    blending: CustomBlending, // blends, yet is still drawn in the order below
+    depthFunc: GreaterDepth,
+    depthWrite: false,
+    // Paint each pixel once, or overlapping bones would show through each other.
+    stencilWrite: true,
+    stencilRef,
+    stencilFunc: NotEqualStencilFunc,
+    stencilFail: KeepStencilOp,
+    stencilZFail: KeepStencilOp,
+    stencilZPass: ReplaceStencilOp,
+  });
+}
+
 /** One hand: a tube for each bone and a ball for each joint. */
 export class HandModel extends Group {
   #tubes = [];
   #balls = [];
   #cursor;
   #skin;
+  #outline;
 
-  constructor(color) {
+  constructor(color, stencilRef) {
     super();
     this.#skin = new MeshStandardMaterial({ color, roughness: 0.55 });
-    this.#cursor = new Mesh(ball, new MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.6 }));
+    this.#outline = seeThrough(color, stencilRef);
+    const glow = new MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.6 });
+    this.#cursor = new Mesh(ball, glow);
+    this.#cursor.renderOrder = 2;
     this.add(this.#cursor);
     this.visible = false;
   }
@@ -73,10 +108,15 @@ export class HandModel extends Group {
     this.visible = true;
   }
 
+  // Drawn after the objects (0): first the hidden parts (1), then the hand itself (2).
   #part(geometry) {
     const mesh = new Mesh(geometry, this.#skin);
+    mesh.renderOrder = 2;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    const outline = new Mesh(geometry, this.#outline);
+    outline.renderOrder = 1;
+    mesh.add(outline);
     this.add(mesh);
     return mesh;
   }
